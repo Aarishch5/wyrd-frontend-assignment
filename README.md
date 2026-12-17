@@ -59,14 +59,23 @@ I'll use the date given in the JSON for deadlines. I'll check the filters togeth
 
 ## Run it
 
-No install needed. From this folder:
+Open a terminal in the project folder and run:
 
 ```bash
-python3 -m http.server 8000
-# or: npx serve .
+npm install
+npm run dev
 ```
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
+Then open the link shown in the terminal.
+
+To check the build:
+
+```bash
+npm run build
+npm run preview
+```
+
+To check lint errors, run `npm run lint`.
 
 ## The data
 
