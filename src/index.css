@@ -1,1 +1,37 @@
 @import "tailwindcss";
+
+/* colors for the lighs theme  */
+:root {
+  color-scheme: light;
+
+  --page-bg: #f4f1e6;
+  --sidebar-bg: #ebe7d9;
+  --text-main: #23211c;
+  --text-secondary: #57534a;
+  --border: #ddd8c8;
+  --accent: #b8742f;
+  --done: #5f7a4c;
+  --overdue: #c0392b;
+}
+
+/* color for teh dark theme */
+
+:root.dark {
+  color-scheme: dark;
+
+  --page-bg: #1c1b17;
+  --sidebar-bg: #25231e;
+  --text-main: #f4f1e6;
+  --text-secondary: #c1bcad;
+  --border: #454136;
+  --accent: #dfa45f;
+  --done: #9abb80;
+  --overdue: #f08070;
+}
+
+
+body {
+  margin: 0;
+  background-color: var(--page-bg);
+  color: var(--text-main);
+}
