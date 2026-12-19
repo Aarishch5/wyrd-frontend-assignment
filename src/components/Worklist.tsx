@@ -1,4 +1,7 @@
+import { useState } from "react";
 import type { Client, WorkItem } from "../types";
+
+type TaskFilter = "all" | "overdue" | "blocked" | "today";
 
 interface WorklistProps {
   workItems: WorkItem[];
@@ -23,9 +26,31 @@ const needsAttention = (item: WorkItem, today: string) => {
 };
 
 const Worklist = ({ workItems, clients, today }: WorklistProps) => {
+  const [activeFilter, setActiveFilter] = useState<TaskFilter>("all");
+
+  const overdueItems = workItems.filter(
+    (item) => item.status !== "done" && item.due < today,
+  );
+  const blockedItems = workItems.filter((item) => item.status === "blocked");
+  const dueTodayItems = workItems.filter(
+    (item) => item.status !== "done" && item.due === today,
+  );
+
   const attentionItems = workItems.filter((item) => needsAttention(item, today));
   const otherItems = workItems.filter((item) => !needsAttention(item, today));
   const sortedWorkItems = [...attentionItems, ...otherItems];
+
+  let visibleItems = sortedWorkItems;
+  if (activeFilter === "overdue") visibleItems = overdueItems;
+  if (activeFilter === "blocked") visibleItems = blockedItems;
+  if (activeFilter === "today") visibleItems = dueTodayItems;
+
+  const buttonClass = (filter: TaskFilter) =>
+    `rounded border px-3 py-2 text-sm ${
+      activeFilter === filter
+        ? "border-(--accent) font-semibold text-(--text-main)"
+        : "border-(--border) text-(--text-secondary)"
+    }`;
 
   return (
     <main className="min-w-0 flex-1 px-10 py-6">
@@ -42,6 +67,36 @@ const Worklist = ({ workItems, clients, today }: WorklistProps) => {
         aria-hidden="true"
         className="mt-10 border-b-4 border-double border-(--border)"
       />
+      <div className="mt-5 flex flex-wrap gap-3">
+        <button
+          type="button"
+          className={buttonClass("all")}
+          onClick={() => setActiveFilter("all")}
+        >
+          Show all ({workItems.length})
+        </button>
+        <button
+          type="button"
+          className={buttonClass("overdue")}
+          onClick={() => setActiveFilter("overdue")}
+        >
+          Overdue ({overdueItems.length})
+        </button>
+        <button
+          type="button"
+          className={buttonClass("blocked")}
+          onClick={() => setActiveFilter("blocked")}
+        >
+          Blocked ({blockedItems.length})
+        </button>
+        <button
+          type="button"
+          className={buttonClass("today")}
+          onClick={() => setActiveFilter("today")}
+        >
+          Due today ({dueTodayItems.length})
+        </button>
+      </div>
       <div className="mt-5 overflow-x-auto">
         <table className="w-full min-w-[900px] border-collapse text-left">
           <thead>
@@ -55,7 +110,7 @@ const Worklist = ({ workItems, clients, today }: WorklistProps) => {
             </tr>
           </thead>
           <tbody>
-            {sortedWorkItems.map((item) => (
+            {visibleItems.map((item) => (
               <tr key={item.id} className="border-b border-(--border)">
                 <td className="px-3 py-3">
                   <span>{item.title}</span>
