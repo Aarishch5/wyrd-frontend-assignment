@@ -1,4 +1,21 @@
-const Worklist = () => {
+import type { Client, WorkItem } from "../types";
+
+interface WorklistProps {
+  workItems: WorkItem[];
+  clients: Client[];
+}
+
+const formatStatus = (status: WorkItem["status"]) =>
+  status.charAt(0).toUpperCase() + status.slice(1).replace("_", " ");
+
+const formatDueDate = (date: string) => {
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+};
+
+const Worklist = ({ workItems, clients }: WorklistProps) => {
   return (
     <main className="min-w-0 flex-1 px-10 py-6">
       <p className="text-xs uppercase tracking-widest text-(--text-secondary)">
@@ -8,12 +25,43 @@ const Worklist = () => {
         All work
       </h1>
       <p className="mt-1 font-serif text-lg italic text-(--text-secondary)">
-        50 items across 5 clients
+        {workItems.length} items across {clients.length} clients
       </p>
       <div
         aria-hidden="true"
         className="mt-10 border-b-4 border-double border-(--border)"
       />
+      <div className="mt-5 overflow-x-auto">
+        <table className="w-full min-w-[900px] border-collapse text-left">
+          <thead>
+            <tr className="border-b border-(--border) text-xs uppercase tracking-widest text-(--text-secondary)">
+              <th className="px-3 py-3 font-medium">Title</th>
+              <th className="px-3 py-3 font-medium">Client / brand</th>
+              <th className="px-3 py-3 font-medium">Status</th>
+              <th className="px-3 py-3 font-medium">Priority</th>
+              <th className="px-3 py-3 font-medium">Owner</th>
+              <th className="px-3 py-3 font-medium">Due</th>
+            </tr>
+          </thead>
+          <tbody>
+            {workItems.map((item) => (
+              <tr key={item.id} className="border-b border-(--border)">
+                <td className="px-3 py-3">{item.title}</td>
+                <td className="px-3 py-3">
+                  <span className="block">{item.client}</span>
+                  <span className="mt-1 block text-sm text-(--text-secondary)">
+                    {item.brand}
+                  </span>
+                </td>
+                <td className="px-3 py-3">{formatStatus(item.status)}</td>
+                <td className="px-3 py-3">{item.priority}</td>
+                <td className="px-3 py-3">{item.owners.join(" · ")}</td>
+                <td className="px-3 py-3">{formatDueDate(item.due)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </main>
   );
 };
