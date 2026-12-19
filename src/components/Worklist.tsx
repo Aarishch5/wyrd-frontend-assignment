@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Client, WorkItem } from "../types";
 
 type TaskFilter = "all" | "overdue" | "blocked" | "today";
@@ -28,22 +28,36 @@ const needsAttention = (item: WorkItem, today: string) => {
 
 const Worklist = ({ workItems, clients, today, selectedClients }: WorklistProps) => {
   const [activeFilter, setActiveFilter] = useState<TaskFilter>("all");
+  const [search, setSearch] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearchTerm(search.trim().toLowerCase());
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [search]);
 
   const clientItems = workItems.filter((item) => {
     if (selectedClients.length === 0) return true;
     return selectedClients.includes(item.client);
   });
 
-  const overdueItems = clientItems.filter(
+  const searchItems = clientItems.filter((item) =>
+    item.title.toLowerCase().includes(searchTerm),
+  );
+
+  const overdueItems = searchItems.filter(
     (item) => item.status !== "done" && item.due < today,
   );
-  const blockedItems = clientItems.filter((item) => item.status === "blocked");
-  const dueTodayItems = clientItems.filter(
+  const blockedItems = searchItems.filter((item) => item.status === "blocked");
+  const dueTodayItems = searchItems.filter(
     (item) => item.status !== "done" && item.due === today,
   );
 
-  const attentionItems = clientItems.filter((item) => needsAttention(item, today));
-  const otherItems = clientItems.filter((item) => !needsAttention(item, today));
+  const attentionItems = searchItems.filter((item) => needsAttention(item, today));
+  const otherItems = searchItems.filter((item) => !needsAttention(item, today));
   const sortedWorkItems = [...attentionItems, ...otherItems];
 
   let visibleItems = sortedWorkItems;
@@ -73,13 +87,13 @@ const Worklist = ({ workItems, clients, today, selectedClients }: WorklistProps)
         aria-hidden="true"
         className="mt-10 border-b-4 border-double border-(--border)"
       />
-      <div className="mt-5 flex flex-wrap gap-3">
+      <div className="mt-5 flex flex-wrap items-center gap-3">
         <button
           type="button"
           className={buttonClass("all")}
           onClick={() => setActiveFilter("all")}
         >
-          Show all ({clientItems.length})
+          Show all ({searchItems.length})
         </button>
         <button
           type="button"
@@ -102,6 +116,19 @@ const Worklist = ({ workItems, clients, today, selectedClients }: WorklistProps)
         >
           Due today ({dueTodayItems.length})
         </button>
+        <div className="ml-auto w-full sm:w-64">
+          <label htmlFor="task-search" className="sr-only">
+            Search tasks
+          </label>
+          <input
+            id="task-search"
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search by title"
+            className="w-full rounded border border-(--border) bg-(--page-bg) px-3 py-2 text-sm text-(--text-main) placeholder:text-(--text-secondary) focus:outline-2 focus:outline-(--accent)"
+          />
+        </div>
       </div>
       <p className="mt-4 text-sm text-(--text-secondary)">
         Showing {visibleItems.length} items
