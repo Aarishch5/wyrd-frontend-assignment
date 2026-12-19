@@ -28,7 +28,7 @@ interface PageContentProps {
 const PageContent = ({ data, error }: PageContentProps) => {
   if (error) {
     return (
-      <main role="alert" className="min-w-0 flex-1 px-10 py-6">
+      <main className="min-w-0 flex-1 px-10 py-6">
         <h1 className="font-serif text-3xl text-(--text-main)">
           Couldn't load the data
         </h1>
@@ -39,10 +39,7 @@ const PageContent = ({ data, error }: PageContentProps) => {
 
   if (!data) {
     return (
-      <main
-        role="status"
-        className="min-w-0 flex-1 px-10 py-6 text-(--text-secondary)"
-      >
+      <main className="min-w-0 flex-1 px-10 py-6 text-(--text-secondary)">
         Loading work...
       </main>
     );
@@ -56,6 +53,7 @@ const PageContent = ({ data, error }: PageContentProps) => {
           <Worklist
             workItems={data.workItems.items}
             clients={data.peopleAndClients.clients}
+            today={data.workItems.today}
           />
         }
       />

@@ -3,6 +3,7 @@ import type { Client, WorkItem } from "../types";
 interface WorklistProps {
   workItems: WorkItem[];
   clients: Client[];
+  today: string;
 }
 
 const formatStatus = (status: WorkItem["status"]) =>
@@ -15,7 +16,17 @@ const formatDueDate = (date: string) => {
   });
 };
 
-const Worklist = ({ workItems, clients }: WorklistProps) => {
+const needsAttention = (item: WorkItem, today: string) => {
+  if (item.status === "blocked") return true;
+  if (item.status !== "done" && item.due <= today) return true;
+  return false;
+};
+
+const Worklist = ({ workItems, clients, today }: WorklistProps) => {
+  const attentionItems = workItems.filter((item) => needsAttention(item, today));
+  const otherItems = workItems.filter((item) => !needsAttention(item, today));
+  const sortedWorkItems = [...attentionItems, ...otherItems];
+
   return (
     <main className="min-w-0 flex-1 px-10 py-6">
       <p className="text-xs uppercase tracking-widest text-(--text-secondary)">
@@ -44,9 +55,22 @@ const Worklist = ({ workItems, clients }: WorklistProps) => {
             </tr>
           </thead>
           <tbody>
-            {workItems.map((item) => (
+            {sortedWorkItems.map((item) => (
               <tr key={item.id} className="border-b border-(--border)">
-                <td className="px-3 py-3">{item.title}</td>
+                <td className="px-3 py-3">
+                  <span>{item.title}</span>
+                  <div className="mt-1 flex flex-wrap gap-x-3 text-xs font-medium">
+                    {item.status !== "done" && item.due < today && (
+                      <span className="text-(--overdue)">Overdue</span>
+                    )}
+                    {item.status === "blocked" && (
+                      <span className="text-(--accent)">Blocked</span>
+                    )}
+                    {item.status !== "done" && item.due === today && (
+                      <span className="text-(--accent)">Due today</span>
+                    )}
+                  </div>
+                </td>
                 <td className="px-3 py-3">
                   <span className="block">{item.client}</span>
                   <span className="mt-1 block text-sm text-(--text-secondary)">
