@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import StatusLabel from "./StatusLabel";
 import type { Client, Person, WorkItem } from "../types";
 
 type TaskFilter = "all" | "overdue" | "blocked" | "today";
@@ -10,9 +11,6 @@ interface WorklistProps {
   today: string;
   selectedClients: string[];
 }
-
-const formatStatus = (status: WorkItem["status"]) =>
-  status.charAt(0).toUpperCase() + status.slice(1).replace("_", " ");
 
 const formatDueDate = (date: string) => {
   return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
@@ -31,6 +29,20 @@ const Worklist = ({ workItems, clients, people, today, selectedClients }: Workli
   const [activeFilter, setActiveFilter] = useState<TaskFilter>("all");
   const [search, setSearch] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  const [showFilters, setShowFilters] = useState(false);
+
+  const dateColor = (item: WorkItem) => {
+    if (item.status === "done") {
+      return "text-(--text-secondary)";
+    }
+    if (item.due < today) {
+      return "text-(--overdue)";
+    }
+    if (item.due === today) {
+      return "text-(--accent)";
+    }
+    return "text-(--text-secondary)";
+  };
 
   const getDetails = (item: WorkItem) => {
     const owners = item.owners.map((initials) => {
@@ -93,7 +105,7 @@ const Worklist = ({ workItems, clients, people, today, selectedClients }: Workli
     }`;
 
   return (
-    <main className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden px-10 py-6">
+    <main className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 py-6 md:px-10 lg:flex lg:flex-col lg:overflow-hidden">
       <p className="text-xs uppercase tracking-widest text-(--text-secondary)">
         Production
       </p>
@@ -105,38 +117,49 @@ const Worklist = ({ workItems, clients, people, today, selectedClients }: Workli
       </p>
       <div
         aria-hidden="true"
-        className="mt-10 border-b-4 border-double border-(--border)"
+        className="mt-6 border-b-4 border-double border-(--border) lg:mt-10"
       />
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <button
           type="button"
-          className={buttonClass("all")}
-          onClick={() => setActiveFilter("all")}
+          onClick={() => setShowFilters(!showFilters)}
+          aria-expanded={showFilters}
+          aria-controls="work-filters"
+          className="rounded border border-(--border) px-3 py-2 text-sm sm:hidden"
         >
-          Show all ({searchItems.length})
+          {showFilters ? "Hide filters" : "Show filters"}
         </button>
-        <button
-          type="button"
-          className={buttonClass("overdue")}
-          onClick={() => setActiveFilter("overdue")}
-        >
-          Overdue ({overdueItems.length})
-        </button>
-        <button
-          type="button"
-          className={buttonClass("blocked")}
-          onClick={() => setActiveFilter("blocked")}
-        >
-          Blocked ({blockedItems.length})
-        </button>
-        <button
-          type="button"
-          className={buttonClass("today")}
-          onClick={() => setActiveFilter("today")}
-        >
-          Due today ({dueTodayItems.length})
-        </button>
-        <div className="ml-auto w-full sm:w-64">
+        <div id="work-filters" className={`${showFilters ? "flex" : "hidden"} flex-wrap gap-3 sm:flex`}>
+          <button
+            type="button"
+            className={buttonClass("all")}
+            onClick={() => setActiveFilter("all")}
+          >
+            Show all ({searchItems.length})
+          </button>
+          <button
+            type="button"
+            className={buttonClass("overdue")}
+            onClick={() => setActiveFilter("overdue")}
+          >
+            Overdue ({overdueItems.length})
+          </button>
+          <button
+            type="button"
+            className={buttonClass("blocked")}
+            onClick={() => setActiveFilter("blocked")}
+          >
+            Blocked ({blockedItems.length})
+          </button>
+          <button
+            type="button"
+            className={buttonClass("today")}
+            onClick={() => setActiveFilter("today")}
+          >
+            Due today ({dueTodayItems.length})
+          </button>
+        </div>
+        <div className="ml-auto w-full lg:w-64">
           <label htmlFor="task-search" className="sr-only">
             Search tasks
           </label>
@@ -153,7 +176,53 @@ const Worklist = ({ workItems, clients, people, today, selectedClients }: Workli
       <p className="mt-4 text-sm text-(--text-secondary)">
         Showing {visibleItems.length} items
       </p>
-      <div className="mt-[15px] min-h-0 flex-1 overflow-auto">
+      <div className="mt-[15px] space-y-3 lg:hidden">
+        {visibleItems.length === 0 && (
+          <p className="py-6 text-(--text-secondary)">No tasks match these filters.</p>
+        )}
+        {visibleItems.map((item) => (
+          <article key={item.id} className="rounded border border-(--border) p-4">
+            <h2 className="font-medium break-words">{item.title}</h2>
+            <p className="mt-1 text-sm text-(--text-secondary)">
+              {item.client} · {item.brand}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-3 text-xs font-medium">
+              {item.status !== "done" && item.due < today && (
+                <span className="text-(--overdue)">Overdue</span>
+              )}
+              {item.status === "blocked" && (
+                <span className="text-(--accent)">Blocked</span>
+              )}
+              {item.status !== "done" && item.due === today && (
+                <span className="text-(--accent)">Due today</span>
+              )}
+            </div>
+            <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+              <div>
+                <dt className="text-(--text-secondary)">Status</dt>
+                <dd><StatusLabel status={item.status} /></dd>
+              </div>
+              <div>
+                <dt className="text-(--text-secondary)">Priority</dt>
+                <dd>{item.priority}</dd>
+              </div>
+              <div>
+                <dt className="text-(--text-secondary)">Owners</dt>
+                <dd>{item.owners.join(" · ")}</dd>
+              </div>
+              <div>
+                <dt className="text-(--text-secondary)">Due</dt>
+                <dd className={`font-serif italic ${dateColor(item)}`}>{formatDueDate(item.due)}</dd>
+              </div>
+            </dl>
+            <details className="mt-3 text-sm">
+              <summary className="cursor-pointer text-(--text-secondary)">Details</summary>
+              <p className="mt-2 whitespace-pre-line break-words">{getDetails(item)}</p>
+            </details>
+          </article>
+        ))}
+      </div>
+      <div className="mt-[15px] hidden min-h-0 flex-1 overflow-auto lg:block">
         <table className="w-full min-w-[900px] border-collapse text-left">
           <thead className="sticky top-0 bg-(--page-bg)">
             <tr className="border-b border-(--border) text-xs uppercase tracking-widest text-(--text-secondary)">
@@ -197,10 +266,12 @@ const Worklist = ({ workItems, clients, people, today, selectedClients }: Workli
                     {item.brand}
                   </span>
                 </td>
-                <td className="px-3 py-3">{formatStatus(item.status)}</td>
+                <td className="px-3 py-3"><StatusLabel status={item.status} /></td>
                 <td className="px-3 py-3">{item.priority}</td>
                 <td className="px-3 py-3">{item.owners.join(" · ")}</td>
-                <td className="px-3 py-3">{formatDueDate(item.due)}</td>
+                <td className={`whitespace-nowrap px-3 py-3 font-serif italic ${dateColor(item)}`}>
+                  {formatDueDate(item.due)}
+                </td>
               </tr>
             ))}
           </tbody>

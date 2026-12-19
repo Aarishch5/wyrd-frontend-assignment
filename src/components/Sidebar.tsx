@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import type { Client } from "../types";
 
@@ -13,27 +14,38 @@ const navLinkClassName = ({ isActive }: { isActive: boolean }) =>
   }`;
 
 const Sidebar = ({ clients, selectedClients, onToggleClient }: SidebarProps) => {
-  return (
-    <div className="w-60 shrink-0 overflow-y-auto border-r border-(--border) bg-(--sidebar-bg) p-6">
-      <h2 className="border-b border-(--border) pb-4 font-serif text-2xl italic">
-        Workspace
-      </h2>
+  const [open, setOpen] = useState(false);
 
-      <nav aria-label="Main navigation" className="mt-6">
+  return (
+    <div className="max-h-[50dvh] shrink-0 overflow-y-auto border-b border-(--border) bg-(--sidebar-bg) p-4 md:max-h-none md:w-60 md:border-r md:border-b-0 md:p-6">
+      <div className="flex flex-wrap items-center gap-3 border-b border-(--border) pb-4">
+        <h2 className="flex-1 font-serif text-2xl italic">Workspace</h2>
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          aria-controls="sidebar-nav"
+          className="rounded border border-(--border) px-3 py-2 text-sm md:hidden"
+        >
+          {open ? "Close menu" : "Menu"}
+        </button>
+      </div>
+
+      <nav id="sidebar-nav" aria-label="Main navigation" className={`mt-6 ${open ? "block" : "hidden"} md:block`}>
         <h3 className="text-xs uppercase tracking-widest text-(--text-secondary)">
           Production
         </h3>
         <div className="mt-3 flex flex-col gap-1">
-          <NavLink to="/" end className={navLinkClassName}>
+          <NavLink to="/" end className={navLinkClassName} onClick={() => setOpen(false)}>
             All work
           </NavLink>
-          <NavLink to="/shoots" className={navLinkClassName}>
+          <NavLink to="/shoots" className={navLinkClassName} onClick={() => setOpen(false)}>
             Shoots
           </NavLink>
-          <NavLink to="/post" className={navLinkClassName}>
+          <NavLink to="/post" className={navLinkClassName} onClick={() => setOpen(false)}>
             Post
           </NavLink>
-          <NavLink to="/deliveries" className={navLinkClassName}>
+          <NavLink to="/deliveries" className={navLinkClassName} onClick={() => setOpen(false)}>
             Deliveries
           </NavLink>
         </div>

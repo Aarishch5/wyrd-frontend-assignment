@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import Sidebar from "./components/Sidebar";
 import Worklist from "./components/Worklist";
+import ThemeToggle from "./components/ThemeToggle";
 import type { PeopleAndClientsData, WorkItemsData } from "./types";
 
 interface AppData {
@@ -10,7 +11,7 @@ interface AppData {
 }
 
 const SimplePage = ({ title }: { title: string }) => (
-  <main className="min-w-0 flex-1 px-10 py-6">
+  <main className="min-h-0 min-w-0 flex-1 overflow-auto px-4 py-6 md:px-10">
     <p className="text-xs uppercase tracking-widest text-(--text-secondary)">
       Production
     </p>
@@ -29,7 +30,7 @@ interface PageContentProps {
 const PageContent = ({ data, error, selectedClients }: PageContentProps) => {
   if (error) {
     return (
-      <main className="min-w-0 flex-1 px-10 py-6">
+      <main className="min-h-0 min-w-0 flex-1 overflow-auto px-4 py-6 md:px-10">
         <h1 className="font-serif text-3xl text-(--text-main)">
           Couldn't load the data
         </h1>
@@ -40,7 +41,7 @@ const PageContent = ({ data, error, selectedClients }: PageContentProps) => {
 
   if (!data) {
     return (
-      <main className="min-w-0 flex-1 px-10 py-6 text-(--text-secondary)">
+      <main className="min-h-0 min-w-0 flex-1 overflow-auto px-4 py-6 text-(--text-secondary) md:px-10">
         Loading work...
       </main>
     );
@@ -108,7 +109,10 @@ const App = () => {
   }, []);
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-(--page-bg) text-(--text-main)">
+    <div className="relative flex h-dvh flex-col overflow-hidden bg-(--page-bg) text-(--text-main) md:flex-row">
+      <div className="z-10 flex shrink-0 justify-end px-4 py-2 md:absolute md:top-6 md:right-10 md:p-0">
+        <ThemeToggle />
+      </div>
       <Sidebar
         clients={data?.peopleAndClients.clients ?? []}
         selectedClients={selectedClients}
