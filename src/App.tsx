@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import Sidebar from "./components/Sidebar";
 import Worklist from "./components/Worklist";
 import type { PeopleAndClientsData, WorkItemsData } from "./types";
@@ -23,9 +23,10 @@ const SimplePage = ({ title }: { title: string }) => (
 interface PageContentProps {
   data: AppData | null;
   error: string;
+  selectedClients: string[];
 }
 
-const PageContent = ({ data, error }: PageContentProps) => {
+const PageContent = ({ data, error, selectedClients }: PageContentProps) => {
   if (error) {
     return (
       <main className="min-w-0 flex-1 px-10 py-6">
@@ -54,6 +55,7 @@ const PageContent = ({ data, error }: PageContentProps) => {
             workItems={data.workItems.items}
             clients={data.peopleAndClients.clients}
             today={data.workItems.today}
+            selectedClients={selectedClients}
           />
         }
       />
@@ -68,6 +70,18 @@ const PageContent = ({ data, error }: PageContentProps) => {
 const App = () => {
   const [data, setData] = useState<AppData | null>(null);
   const [error, setError] = useState("");
+  const [selectedClients, setSelectedClients] = useState<string[]>([]);
+  const navigate = useNavigate();
+
+  const toggleClient = (name: string) => {
+    setSelectedClients((currentClients) => {
+      if (currentClients.includes(name)) {
+        return currentClients.filter((client) => client !== name);
+      }
+      return [...currentClients, name];
+    });
+    navigate("/");
+  };
 
   useEffect(() => {
     const getData = async () => {
@@ -94,8 +108,12 @@ const App = () => {
 
   return (
     <div className="flex min-h-screen bg-(--page-bg) text-(--text-main)">
-      <Sidebar clients={data?.peopleAndClients.clients ?? []} />
-      <PageContent data={data} error={error} />
+      <Sidebar
+        clients={data?.peopleAndClients.clients ?? []}
+        selectedClients={selectedClients}
+        onToggleClient={toggleClient}
+      />
+      <PageContent data={data} error={error} selectedClients={selectedClients} />
     </div>
   );
 };

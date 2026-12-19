@@ -3,6 +3,8 @@ import type { Client } from "../types";
 
 interface SidebarProps {
   clients: Client[];
+  selectedClients: string[];
+  onToggleClient: (name: string) => void;
 }
 
 const navLinkClassName = ({ isActive }: { isActive: boolean }) =>
@@ -10,7 +12,7 @@ const navLinkClassName = ({ isActive }: { isActive: boolean }) =>
     isActive ? "font-semibold text-(--text-main)" : "text-(--text-secondary)"
   }`;
 
-const Sidebar = ({ clients }: SidebarProps) => {
+const Sidebar = ({ clients, selectedClients, onToggleClient }: SidebarProps) => {
   return (
     <div className="w-60 shrink-0 border-r border-(--border) bg-(--sidebar-bg) p-6">
       <h2 className="border-b border-(--border) pb-4 font-serif text-2xl italic">
@@ -41,8 +43,19 @@ const Sidebar = ({ clients }: SidebarProps) => {
         </h3>
         <ul className="mt-3 flex flex-col gap-1 text-(--text-secondary)">
           {clients.map((client) => (
-            <li key={client.name} className="px-2 py-1">
-              {client.name}
+            <li key={client.name}>
+              <button
+                type="button"
+                onClick={() => onToggleClient(client.name)}
+                aria-pressed={selectedClients.includes(client.name)}
+                className={`w-full cursor-pointer rounded px-2 py-1 text-left outline-none focus-visible:outline-2 focus-visible:outline-(--accent) ${
+                  selectedClients.includes(client.name)
+                    ? "font-semibold text-(--text-main)"
+                    : "text-(--text-secondary)"
+                }`}
+              >
+                {client.name}
+              </button>
             </li>
           ))}
         </ul>

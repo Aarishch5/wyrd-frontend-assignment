@@ -7,6 +7,7 @@ interface WorklistProps {
   workItems: WorkItem[];
   clients: Client[];
   today: string;
+  selectedClients: string[];
 }
 
 const formatStatus = (status: WorkItem["status"]) =>
@@ -25,19 +26,24 @@ const needsAttention = (item: WorkItem, today: string) => {
   return false;
 };
 
-const Worklist = ({ workItems, clients, today }: WorklistProps) => {
+const Worklist = ({ workItems, clients, today, selectedClients }: WorklistProps) => {
   const [activeFilter, setActiveFilter] = useState<TaskFilter>("all");
 
-  const overdueItems = workItems.filter(
+  const clientItems = workItems.filter((item) => {
+    if (selectedClients.length === 0) return true;
+    return selectedClients.includes(item.client);
+  });
+
+  const overdueItems = clientItems.filter(
     (item) => item.status !== "done" && item.due < today,
   );
-  const blockedItems = workItems.filter((item) => item.status === "blocked");
-  const dueTodayItems = workItems.filter(
+  const blockedItems = clientItems.filter((item) => item.status === "blocked");
+  const dueTodayItems = clientItems.filter(
     (item) => item.status !== "done" && item.due === today,
   );
 
-  const attentionItems = workItems.filter((item) => needsAttention(item, today));
-  const otherItems = workItems.filter((item) => !needsAttention(item, today));
+  const attentionItems = clientItems.filter((item) => needsAttention(item, today));
+  const otherItems = clientItems.filter((item) => !needsAttention(item, today));
   const sortedWorkItems = [...attentionItems, ...otherItems];
 
   let visibleItems = sortedWorkItems;
@@ -73,7 +79,7 @@ const Worklist = ({ workItems, clients, today }: WorklistProps) => {
           className={buttonClass("all")}
           onClick={() => setActiveFilter("all")}
         >
-          Show all ({workItems.length})
+          Show all ({clientItems.length})
         </button>
         <button
           type="button"
@@ -97,6 +103,9 @@ const Worklist = ({ workItems, clients, today }: WorklistProps) => {
           Due today ({dueTodayItems.length})
         </button>
       </div>
+      <p className="mt-4 text-sm text-(--text-secondary)">
+        Showing {visibleItems.length} items
+      </p>
       <div className="mt-5 overflow-x-auto">
         <table className="w-full min-w-[900px] border-collapse text-left">
           <thead>
@@ -110,6 +119,13 @@ const Worklist = ({ workItems, clients, today }: WorklistProps) => {
             </tr>
           </thead>
           <tbody>
+            {visibleItems.length === 0 && (
+              <tr>
+                <td colSpan={6} className="px-3 py-6 text-(--text-secondary)">
+                  No tasks match these filters.
+                </td>
+              </tr>
+            )}
             {visibleItems.map((item) => (
               <tr key={item.id} className="border-b border-(--border)">
                 <td className="px-3 py-3">
