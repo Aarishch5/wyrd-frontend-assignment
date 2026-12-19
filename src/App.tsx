@@ -108,7 +108,7 @@ const App = () => {
   }, []);
 
   return (
-    <div className="flex min-h-screen bg-(--page-bg) text-(--text-main)">
+    <div className="flex h-dvh overflow-hidden bg-(--page-bg) text-(--text-main)">
       <Sidebar
         clients={data?.peopleAndClients.clients ?? []}
         selectedClients={selectedClients}

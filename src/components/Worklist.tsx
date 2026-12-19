@@ -93,7 +93,7 @@ const Worklist = ({ workItems, clients, people, today, selectedClients }: Workli
     }`;
 
   return (
-    <main className="min-w-0 flex-1 px-10 py-6">
+    <main className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden px-10 py-6">
       <p className="text-xs uppercase tracking-widest text-(--text-secondary)">
         Production
       </p>
@@ -153,9 +153,9 @@ const Worklist = ({ workItems, clients, people, today, selectedClients }: Workli
       <p className="mt-4 text-sm text-(--text-secondary)">
         Showing {visibleItems.length} items
       </p>
-      <div className="mt-5 overflow-x-auto">
+      <div className="mt-[15px] min-h-0 flex-1 overflow-auto">
         <table className="w-full min-w-[900px] border-collapse text-left">
-          <thead>
+          <thead className="sticky top-0 bg-(--page-bg)">
             <tr className="border-b border-(--border) text-xs uppercase tracking-widest text-(--text-secondary)">
               <th className="px-3 py-3 font-medium">Title</th>
               <th className="px-3 py-3 font-medium">Client / brand</th>

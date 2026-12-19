@@ -14,7 +14,7 @@ const navLinkClassName = ({ isActive }: { isActive: boolean }) =>
 
 const Sidebar = ({ clients, selectedClients, onToggleClient }: SidebarProps) => {
   return (
-    <div className="w-60 shrink-0 border-r border-(--border) bg-(--sidebar-bg) p-6">
+    <div className="w-60 shrink-0 overflow-y-auto border-r border-(--border) bg-(--sidebar-bg) p-6">
       <h2 className="border-b border-(--border) pb-4 font-serif text-2xl italic">
         Workspace
       </h2>
