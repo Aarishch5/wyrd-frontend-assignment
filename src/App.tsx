@@ -54,6 +54,7 @@ const PageContent = ({ data, error, selectedClients }: PageContentProps) => {
           <Worklist
             workItems={data.workItems.items}
             clients={data.peopleAndClients.clients}
+            people={data.peopleAndClients.people}
             today={data.workItems.today}
             selectedClients={selectedClients}
           />

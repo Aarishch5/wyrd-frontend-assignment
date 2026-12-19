@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import type { Client, WorkItem } from "../types";
+import type { Client, Person, WorkItem } from "../types";
 
 type TaskFilter = "all" | "overdue" | "blocked" | "today";
 
 interface WorklistProps {
   workItems: WorkItem[];
   clients: Client[];
+  people: Person[];
   today: string;
   selectedClients: string[];
 }
@@ -26,10 +27,29 @@ const needsAttention = (item: WorkItem, today: string) => {
   return false;
 };
 
-const Worklist = ({ workItems, clients, today, selectedClients }: WorklistProps) => {
+const Worklist = ({ workItems, clients, people, today, selectedClients }: WorklistProps) => {
   const [activeFilter, setActiveFilter] = useState<TaskFilter>("all");
   const [search, setSearch] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+
+  const getDetails = (item: WorkItem) => {
+    const owners = item.owners.map((initials) => {
+      const person = people.find((person) => person.initials === initials);
+      if (person) return person.name;
+      return initials;
+    });
+
+    const due = new Date(`${item.due}T00:00:00`).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+
+    const firstRow = `ID: ${item.id} | Owners: ${owners.join(", ")}`;
+    const secondRow = `Type: ${item.type} | Due: ${due}`;
+
+    return firstRow + "\n" + secondRow;
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -156,7 +176,9 @@ const Worklist = ({ workItems, clients, today, selectedClients }: WorklistProps)
             {visibleItems.map((item) => (
               <tr key={item.id} className="border-b border-(--border)">
                 <td className="px-3 py-3">
-                  <span>{item.title}</span>
+                  <span title={getDetails(item)} className="cursor-default">
+                    {item.title}
+                  </span>
                   <div className="mt-1 flex flex-wrap gap-x-3 text-xs font-medium">
                     {item.status !== "done" && item.due < today && (
                       <span className="text-(--overdue)">Overdue</span>
