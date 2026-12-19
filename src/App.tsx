@@ -4,6 +4,8 @@ import Sidebar from "./components/Sidebar";
 import Worklist from "./components/Worklist";
 import ThemeToggle from "./components/ThemeToggle";
 import type { PeopleAndClientsData, WorkItemsData } from "./types";
+import workItemsUrl from "../data/work-items.json?url";
+import peopleUrl from "../data/people-and-clients.json?url";
 
 interface AppData {
   workItems: WorkItemsData;
@@ -88,8 +90,8 @@ const App = () => {
   useEffect(() => {
     const getData = async () => {
       try {
-        const workItemsResponse = await fetch("/data/work-items.json");
-        const peopleResponse = await fetch("/data/people-and-clients.json");
+        const workItemsResponse = await fetch(workItemsUrl);
+        const peopleResponse = await fetch(peopleUrl);
 
         if (!workItemsResponse.ok || !peopleResponse.ok) {
           throw new Error();
