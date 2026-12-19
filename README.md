@@ -8,7 +8,9 @@ All names, clients and brands in this repo are made up.
 
 ## My design approach
 
-Looking at the current screen, most tasks look the same. I want an admin to quickly find what needs attention without going through every row.
+Repo: [wyrd-frontend-assignment](https://github.com/Aarishch5/wyrd-frontend-assignment)
+
+I wanted the admin to find important tasks without reading every row.
 
 ### Three questions
 
@@ -16,30 +18,23 @@ Looking at the current screen, most tasks look the same. I want an admin to quic
 2. Which unfinished tasks are due today?
 3. Who is working on them, and for which client?
 
-### Changes I'm planning
+### What I removed, grouped and moved
 
-- Make overdue, blocked, and due-today tasks stand out.
-- Keep status, priority, owner, and due date visible.
-- Put client and brand together so there are fewer columns.
-- Keep completed tasks out of the way, but still easy to find.
-- Show the ID in task details. It doesn't need a whole column, but it helps tell similar tasks apart.
-- Remove links that aren't needed on this screen.
+- Removed the ID and type columns to give more space to task titles. Their details are still available on hover, or by tapping Details on phones.
+- Grouped client and brand in one column because they belong together.
+- Moved overdue, blocked and due-today tasks to the top so the admin sees them first. Completed tasks are still in the list.
 
-### Features
+### Why I added these
 
-I'll build this using React, TypeScript (TSX), and Tailwind CSS.
+- **Filter buttons:** Show the number of overdue, blocked and due-today tasks. Click one to see those tasks. Show all brings back all tasks matching the search and selected clients.
+- **Search:** Find a task by its title instead of scrolling through the list.
+- **Clickable clients:** Click a client to see their tasks. You can select more than one. Click again to unselect.
 
-Clicking clients in the sidebar will filter their tasks. The admin can select more than one client and also filter by due date, priority, status, or owner. I'll add title search with a short debounce, and it will work with the filters.
+### Layout
 
-I'll show tasks in batches using infinite scrolling, with a "Load more" button too. I haven't decided the batch size yet. Search, filters, and sorting will apply to the full list before showing a batch. Changing the search or filters will start the list again from the first batch.
+I used React, TypeScript and Tailwind CSS. On laptops, the table scrolls while the sidebar stays in place. On phones, tasks use cards and the menu and filters can be opened or closed. The theme button switches between light and dark mode and saves the choice.
 
-I'll show how many tasks match, an option to clear filters, and a message when nothing matches.
-
-### Layout and testing
-
-On laptops, I'll use a sidebar and table. On phones, I'll use cards and expandable filters. Both will have light and dark themes.
-
-I'll use the date given in the JSON for deadlines. I'll check the filters together, both screen sizes, and the normal, empty, and overloaded states. I'll also check if someone can answer the three questions within five seconds.
+Due dates use the `today` date from the JSON. Search and filters work together, and a message shows when no tasks match.
 
 ## Your task
 
